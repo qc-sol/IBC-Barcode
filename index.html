@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -49,18 +48,6 @@
       font-size: 12px;
       color: #6b7280;
       margin: 0 0 16px;
-    }
-
-    .auth-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: none;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #e5e7eb;
-      color: #111827;
-      white-space: nowrap;
     }
 
     label {
@@ -183,7 +170,6 @@
         <h1 id="page-title">IBC 바코드 생성기 (PC)</h1>
         <p class="subtitle">CFS INC39 QC Sol</p>
       </div>
-      <button id="auth-btn" class="auth-btn">인증하기</button>
     </div>
 
     <div id="items-container"></div>
@@ -202,7 +188,6 @@
 
   <script>
     let itemCount = 0;
-    let advancedUnlocked = false;
 
     const PRESET = {
       XP_N: "186-XP26-1-201",   // XP(안돈)
@@ -212,12 +197,9 @@
       XC: "186-XC26-1-101"
     };
 
-    const BASE_TYPES = [
+    const ALL_TYPES = [
       { value: "IBC", label: "IBC" },
-      { value: "NORMAL", label: "일반" }
-    ];
-
-    const ADVANCED_TYPES = [
+      { value: "NORMAL", label: "일반" },
       { value: "XP_N", label: "XP(안돈)" },
       { value: "XP_D", label: "XP(파괴검품)" },
       { value: "XC", label: "XC" },
@@ -241,21 +223,12 @@
       const prev = preferredValue || selectEl.value || "IBC";
       selectEl.innerHTML = "";
 
-      BASE_TYPES.forEach(t => {
+      ALL_TYPES.forEach(t => {
         const opt = document.createElement("option");
         opt.value = t.value;
         opt.textContent = t.label;
         selectEl.appendChild(opt);
       });
-
-      if (advancedUnlocked) {
-        ADVANCED_TYPES.forEach(t => {
-          const opt = document.createElement("option");
-          opt.value = t.value;
-          opt.textContent = t.label;
-          selectEl.appendChild(opt);
-        });
-      }
 
       const values = Array.from(selectEl.options).map(o => o.value);
       selectEl.value = values.includes(prev) ? prev : "IBC";
@@ -413,14 +386,16 @@
         }
       }
 
-      // 타입 옵션 채우기 + 기본 선택
       populateTypeOptions(typeSelect, defaultType);
 
-      // 라벨/플레이스홀더 초기 세팅
+      if (PRESET[defaultType]) {
+        codeInput.value = PRESET[defaultType];
+      }
+
       applyLabel();
       updatePlaceholder();
+      generate();
 
-      // 타입 변경 시
       typeSelect.onchange = () => {
         if (PRESET[typeSelect.value]) {
           codeInput.value = PRESET[typeSelect.value];
@@ -430,15 +405,12 @@
         generate();
       };
 
-      // 코드 변경 시
       codeInput.oninput = generate;
 
-      // 액션 버튼 동작
       actionBtn.onclick = () => {
         getViewMode() === "desktop" ? copyImage() : downloadPNG();
       };
 
-      // 액션 버튼 라벨
       updateActionButtonLabel(actionBtn);
 
       document.getElementById("items-container").appendChild(box);
@@ -453,7 +425,6 @@
       document.querySelectorAll(".action-btn").forEach(updateActionButtonLabel);
     }
 
-    // 뷰 토글
     const viewToggleBtn = document.getElementById("view-toggle-btn");
     viewToggleBtn.addEventListener("click", () => {
       const current = getViewMode();
@@ -465,26 +436,9 @@
       updateAllActionButtons();
     });
 
-    // 인증 버튼
-    const authBtn = document.getElementById("auth-btn");
-    authBtn.addEventListener("click", () => {
-      const code = prompt("인증 코드를 입력하세요.");
-      if (code === "3939") {
-        advancedUnlocked = true;
-        alert("인증 완료");
-        document.querySelectorAll(".type-select").forEach(sel => {
-          populateTypeOptions(sel, sel.value);
-        });
-      } else if (code !== null) {
-        alert("인증 코드가 올바르지 않습니다.");
-      }
-    });
-
-    // 추가 버튼 이벤트
     document.getElementById("add-ibc-btn").onclick = () => createItem("IBC");
     document.getElementById("add-normal-btn").onclick = () => createItem("NORMAL");
 
-    // 초기 세팅
     updateTitles();
   </script>
 </body>
